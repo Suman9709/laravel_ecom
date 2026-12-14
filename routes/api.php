@@ -15,13 +15,40 @@ use App\Http\Controllers\AuthController;
 */
 
 
+// public routes
+    Route::post('/register',[AuthController::class,'register']);
+    Route::post('/login', [AuthController::class,'login']);
+    Route::post('/refresh', [AuthController::class, 'refresh'])->middleware('throttle:60,1');
+    
+    Route::middleware('auth:api')->group(function(){
+        Route::get('/profile', [AuthController::class,'profile']);
+        Route::put('/profile', [AuthController::class,'updateUserProfile']);
+        Route::post('/logout', [AuthController::class,'logout']);
+    });
+    // Admin routes
 
-Route::post('/register',[AuthController::class,'register']);
-Route::post('/login', [AuthController::class,'login']);
-// This middleware checks the JWT before allowing access.
-Route::get('/profile', [AuthController::class,'profile'])->middleware('auth:api');
-Route::post('/logout', [AuthController::class,'logout'])->middleware('auth:api');
-Route::post('/refresh', [AuthController::class, 'refresh']);
+    Route::middleware(['auth:api','role:admin'])->prefix('admin')->group(function(){
+        Route::get('/dashboard', function(){
+            return response()->json([
+                'message'=>'Welcome to the admin dashboard',
+            ]);
+        });
+
+    }) ;
+
+    Route::middleware(['auth:api','role:customer'])->prefix('customer')->group(function(){
+        Route::get('/dashboard', function(){
+            return response()->json([
+                'message'=>'Welcome to the customer dashboard',
+            ]);
+        });
+    });
+    // This middleware checks the JWT before allowing access.
+    Route::get('/profile', [AuthController::class,'profile'])->middleware('auth:api');
+    Route::post('/logout', [AuthController::class,'logout'])->middleware('auth:api');
+
+
+
 
 
 /* LESSON 0 — The simplest possible JSON response: GET /api/hello */

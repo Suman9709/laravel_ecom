@@ -79,25 +79,47 @@ class AuthController extends Controller
         return response()->json([
             'message'=>"login successful",
             'user'=>[
-                'id'=> $guard->user()->id,
-                'name'=> $guard->user()->name,
-                'email'=> $guard->user()->email,
+                'id'=> auth('api')->user()->id,
+                'name'=> auth('api')->user()->name,
+                'email'=> auth('api')->user()->email,
+                'role'=> auth('api')->user()->role,
 
             ],
         ])->withCookie($cookie);
     }
 
     public function profile(){
-    $user = auth('api')->user();
-
+    /** @var User $user */
+    $user = auth('api')->user(); // tells the editor this is our User model, so load() is known
+    $user->load('profile'); // eager load the profile relationship
     return response()->json([
         "message"=>"user profile",
         "user"=>[
             'id'=>$user->id,
             'name'=>$user->name,
             'email'=>$user->email,
-        ]
+            'role'=> $user->role,
+        ],
+        "profile"=>$user->profile,
     ]);
+    }
+
+    public function updateUserProfile(Request $request){
+        /** @var User $user */
+        $user = auth('api')->user(); // so the editor knows profile() exists
+
+        $validated= $request->validate([
+        'phone' => 'nullable|string|max:20',
+        'date_of_birth' => 'nullable|date',
+        'gender' => 'nullable|in:male,female,other,prefer_not_to_say',
+        'profile_image' => 'nullable|string|max:255',
+        ]);
+
+        $profile = $user->profile()->updateOrCreate([], $validated);
+        return response()->json([
+            'message'=>'profile updated successfully',
+            'profile'=>$profile,
+        ]);
     }
 
     public function logout(){

@@ -16,6 +16,9 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         //
+        $middleware->alias([
+            'role'=>\App\Http\Middleware\EnsureUserHasRole::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
@@ -25,8 +28,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // LESSON 10 — Friendly JSON for missing records / unknown URLs
         $exceptions->render(function (NotFoundHttpException $e, Request $request) {
             if ($request->is('api/*')) {
-                $message = $e->getPrevious() instanceof ModelNotFoundException
-                    ? class_basename($e->getPrevious()->getModel()).' not found.'
+                // Store it in a variable so the instanceof check also tells the editor its type
+                $previous = $e->getPrevious();
+
+                $message = $previous instanceof ModelNotFoundException
+                    ? class_basename($previous->getModel()).' not found.'
                     : 'Endpoint not found.';
 
                 return response()->json(['message' => $message], 404);
