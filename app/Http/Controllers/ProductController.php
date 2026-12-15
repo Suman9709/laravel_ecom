@@ -22,7 +22,7 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'compare_at_price' => 'nullable|numeric|gt:price',
             'stock' => 'required|integer|min:0',
-            'image' => 'nullable|string|max:255',
+            'image' => 'nullable|url:http,https|max:255', // a full link to the image
             'is_active' => 'sometimes|boolean',
         ]);
         // 2. Generate slug
@@ -46,12 +46,57 @@ class ProductController extends Controller
     }
 
 
-    public function index(){
-        $categories = Product::all();
+    public function index(Request $request)
+    {
+        // 1 start with active products
+        $query = Product::with('category')->where('is_active', true);
+        // search b yproduct name or description
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'Like', "%{$search}%")->orWhere('description', 'Like', "%{$search}%");
+            });
+        }
+
+        // filter by category
+        if ($request->filled('category_id')) {
+            $query->where('category_id', $request->category_id);
+        }
+
+        // filter by min_price
+        if ($request->filled('min_price')) {
+            $query->where('price', '>=', $request->min_price);
+        }
+        // 5. Filter by maximum price
+        if ($request->filled('max_price')) {
+            $query->where('price', '<=', $request->max_price);
+        }
+
+        // 6. Sorting
+        $sortBy = $request->query('sort_by', 'created_at');
+        $sortOrder = $request->query('sort_order', 'desc');
+
+        $allowedSortColumns = [
+            'name',
+            'price',
+            'created_at',
+        ];
+        if (!in_array($sortBy, $allowedSortColumns, true)) {
+            $sortBy = 'created_at';
+        }
+        if (!in_array($sortOrder, ['asc', 'desc'], true)) {
+            $sortOrder = 'desc';
+        }
+
+        $query->orderBy($sortBy, $sortOrder);
+
+        //  pagination
+
+        $products = $query->paginate(10)->withQueryString();
 
         return response()->json([
             'message' => 'Products fetched successfully',
-            'products' => $categories,
+            'products' => $products,
         ], 200);
     }
 
@@ -90,7 +135,7 @@ class ProductController extends Controller
             'price' => 'sometimes|required|numeric|min:0',
             'compare_at_price' => 'sometimes|nullable|numeric|min:0',
             'stock' => 'sometimes|required|integer|min:0',
-            'image' => 'sometimes|nullable|string|max:255',
+            'image' => 'sometimes|nullable|url:http,https|max:255',
             'is_active' => 'sometimes|boolean',
         ]);
 

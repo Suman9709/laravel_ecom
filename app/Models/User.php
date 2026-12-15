@@ -64,6 +64,12 @@ class User extends Authenticatable implements JWTSubject
         return $this->hasMany(Address::class);
     }
 
+    /** Relationship: a user has one cart — $user->cart */
+    public function cart(): HasOne
+    {
+        return $this->hasOne(Cart::class);
+    }
+
     /** Relationship: a user has many todos — $user->todos */
     public function todos(): HasMany
     {

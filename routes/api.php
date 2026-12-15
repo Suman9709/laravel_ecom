@@ -8,6 +8,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AddressController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\CartController;
 
 
 /*
@@ -19,62 +20,69 @@ use App\Http\Controllers\ProductController;
 
 
 // public routes
-    Route::post('/register',[AuthController::class,'register']);
-    Route::post('/login', [AuthController::class,'login']);
-    Route::post('/refresh', [AuthController::class, 'refresh'])->middleware('throttle:60,1');
-    Route::get('/all-categories', [CategoryController::class, 'index']);
-    Route::get('/categories/{id}', [CategoryController::class, 'show']);
-    Route::get('/all-products', [ProductController::class,'index']);
-    Route::get('/products/{id}', [ProductController::class,'show']);
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/refresh', [AuthController::class, 'refresh'])->middleware('throttle:60,1');
+Route::get('/all-categories', [CategoryController::class, 'index']);
+Route::get('/categories/{id}', [CategoryController::class, 'show']);
+Route::get('/all-products', [ProductController::class, 'index']);
+Route::get('/products/{id}', [ProductController::class, 'show']);
 
 
 
-    Route::middleware('auth:api')->group(function(){
-        Route::get('/profile', [AuthController::class,'profile']);
-        Route::put('/profile', [AuthController::class,'updateUserProfile']);
-        Route::post('/logout', [AuthController::class,'logout']);
-    
+Route::middleware('auth:api')->group(function () {
+    Route::get('/profile', [AuthController::class, 'profile']);
+    Route::put('/profile', [AuthController::class, 'updateUserProfile']);
+    Route::post('/logout', [AuthController::class, 'logout']);
+
     // address routes
-        Route::post('/addresses', [AddressController::class,'store']);
-        Route::get('/all-addresses', [AddressController::class,'index']);
-        Route::get('/addresses/{id}', [AddressController::class,'show'])->whereNumber('id');
-        Route::put('/addresses/{id}', [AddressController::class, 'update']);
-        Route::delete('/addresses/{id}', [AddressController::class, 'destroy']);
-        Route::patch( '/addresses/{id}/default', [AddressController::class, 'setDefault']);
+    Route::post('/addresses', [AddressController::class, 'store']);
+    Route::get('/all-addresses', [AddressController::class, 'index']);
+    Route::get('/addresses/{id}', [AddressController::class, 'show'])->whereNumber('id');
+    Route::put('/addresses/{id}', [AddressController::class, 'update']);
+    Route::delete('/addresses/{id}', [AddressController::class, 'destroy']);
+    Route::patch('/addresses/{id}/default', [AddressController::class, 'setDefault']);
+});
+// Admin routes
 
-  
+Route::middleware('auth:api')->group(function () {
+    Route::middleware('role:admin')->prefix('admin')->group(function () {
+        Route::post('/categories', [CategoryController::class, 'store']);
+        Route::patch('/categories/{id}', [CategoryController::class, 'update']);
+        Route::delete('/categories/{id}', [CategoryController::class, 'destroy']);
 
+
+        Route::post('/products', [ProductController::class, 'store']);
+        Route::patch('/products/{id}', [ProductController::class, 'update']);
+        Route::delete('/products/{id}', [ProductController::class, 'destroy']);
     });
-    // Admin routes
-
-    Route::middleware('auth:api')->group(function(){
-        Route::middleware('role:admin')->prefix('admin')->group(function(){
-            Route::post('/categories', [CategoryController::class,'store']);
-            Route::patch('/categories/{id}', [CategoryController::class,'update']);
-            Route::delete('/categories/{id}', [CategoryController::class,'destroy']);
 
 
-            Route::post('/products', [ProductController::class, 'store']);
-            Route::patch('/products/{id}', [ProductController::class, 'update']);
-            Route::delete('/products/{id}', [ProductController::class, 'destroy']);
-        });
-
-    }) ;
-
-    Route::middleware(['auth:api','role:customer'])->prefix('customer')->group(function(){
-        Route::get('/dashboard', function(){
-            return response()->json([
-                'message'=>'Welcome to the customer dashboard',
-            ]);
-        });
+    Route::middleware('role:customer')->group(function () {
+        Route::post('/cart/items', [CartController::class, 'store']);
+        Route::get('/cart', [CartController::class, 'index']);
+        Route::patch('/cart/items/{id}', [CartController::class, 'update']);
+        Route::delete('/cart/items/{id}', [CartController::class, 'destroy']);
+        Route::delete('/cart', [CartController::class, 'clear']);
     });
+});
+
+
+
+Route::middleware(['auth:api', 'role:customer'])->prefix('customer')->group(function () {
+    Route::get('/dashboard', function () {
+        return response()->json([
+            'message' => 'Welcome to the customer dashboard',
+        ]);
+    });
+});
 
 
 
 
 
 /* LESSON 0 — The simplest possible JSON response: GET /api/hello */
-Route::get('/hello', fn () => response()->json([
+Route::get('/hello', fn() => response()->json([
     'message' => 'Hello from Laravel!',
     'time' => now()->toIso8601String(),
 ]));
