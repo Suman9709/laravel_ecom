@@ -101,6 +101,7 @@ class AuthController extends Controller
             'role'=> $user->role,
         ],
         "profile"=>$user->profile,
+        "address"=>$user->address,
     ]);
     }
 

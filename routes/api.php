@@ -5,6 +5,8 @@ use App\Http\Controllers\Api\V1\TodoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\AddressController;
+use App\Http\Controllers\CategoryController;
 
 
 /*
@@ -19,19 +21,34 @@ use App\Http\Controllers\AuthController;
     Route::post('/register',[AuthController::class,'register']);
     Route::post('/login', [AuthController::class,'login']);
     Route::post('/refresh', [AuthController::class, 'refresh'])->middleware('throttle:60,1');
-    
+    Route::get('/all-categories', [CategoryController::class, 'index']);
+    Route::get('/categories/{id}', [CategoryController::class, 'show']);
+
+
+
     Route::middleware('auth:api')->group(function(){
         Route::get('/profile', [AuthController::class,'profile']);
         Route::put('/profile', [AuthController::class,'updateUserProfile']);
         Route::post('/logout', [AuthController::class,'logout']);
+    
+    // address routes
+        Route::post('/addresses', [AddressController::class,'store']);
+        Route::get('/all-addresses', [AddressController::class,'index']);
+        Route::get('/addresses/{id}', [AddressController::class,'show'])->whereNumber('id');
+        Route::put('/addresses/{id}', [AddressController::class, 'update']);
+        Route::delete('/addresses/{id}', [AddressController::class, 'destroy']);
+        Route::patch( '/addresses/{id}/default', [AddressController::class, 'setDefault']);
+
+  
+
     });
     // Admin routes
 
-    Route::middleware(['auth:api','role:admin'])->prefix('admin')->group(function(){
-        Route::get('/dashboard', function(){
-            return response()->json([
-                'message'=>'Welcome to the admin dashboard',
-            ]);
+    Route::middleware('auth:api')->group(function(){
+        Route::middleware('role:admin')->prefix('admin')->group(function(){
+            Route::post('/categories', [CategoryController::class,'store']);
+            Route::patch('/categories/{id}', [CategoryController::class,'update']);
+            Route::delete('/categories/{id}', [CategoryController::class,'destroy']);
         });
 
     }) ;
@@ -43,9 +60,6 @@ use App\Http\Controllers\AuthController;
             ]);
         });
     });
-    // This middleware checks the JWT before allowing access.
-    Route::get('/profile', [AuthController::class,'profile'])->middleware('auth:api');
-    Route::post('/logout', [AuthController::class,'logout'])->middleware('auth:api');
 
 
 

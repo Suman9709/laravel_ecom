@@ -1,0 +1,111 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use App\Models\Category;
+use Illuminate\Support\Facades\Validation\Rule;
+
+class CategoryController extends Controller
+{
+    //create a new category
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => 'required|string|max:255|unique:categories,name',
+            'description' => 'nullable|string',
+            'image' => 'nullable|string|max:255',
+            'is_active' => 'sometimes|boolean',
+        ]);
+        $validated['slug'] = Str::slug($validated['name']);
+        // check slug uniqueness
+        if (Category::where('slug', $validated['slug'])->exists()) {
+            return response()->json([
+                'message' => 'Category slug already exists',
+            ], 422);
+        }
+        // create category
+        $category = Category::create($validated);
+        return response()->json([
+            'message' => 'Category created successfully',
+            'category' => $category,
+        ], 201);
+    }
+
+    public function index()
+    {
+        $categories = Category::where('is_active', true)->latest()->get();
+
+        return response()->json([
+            'message' => 'Categories fetched successfully',
+            'categories' => $categories,
+        ], 200);
+    }
+
+    public function show($id)
+    {
+        $category = Category::where('is_active', true)->find($id);
+        if (!$category) {
+            return response()->json([
+                'message' => 'Category not found',
+            ], 404);
+        }
+        return response()->json([
+            'message' => 'Category fetched successfully',
+            'category' => $category,
+        ], 200);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $category = Category::find($id);
+        if (!$category) {
+            return response()->json([
+                'message' => 'Category not found',
+            ], 404);
+        }
+
+        $validated = $request->validate([
+            'name' => 'sometimes|required|string|max:255|unique:categories,name,' . $id,
+            'description' => 'sometimes|nullable|string',
+            'image' => 'sometimes|nullable|string|max:255',
+            'is_active' => 'sometimes|boolean',
+        ]);
+
+        // 3. Generate a new slug if name changes
+        if (isset($validated['name'])) {
+            $slug = Str::slug($validated['name']);
+
+            $slugExists = Category::where('slug', $slug)->where('id', '!=', $id)->exists();
+            if ($slugExists) {
+                return response()->json([
+                    'message' => 'Category slug already exists',
+                ], 422);
+            }
+            $validated['slug'] = $slug;
+        }
+        // update category
+        $category->update($validated);
+        return response()->json([
+            'message' => 'Category updated successfully',
+            'category' => $category->fresh(),
+        ], 200);
+    }
+
+    public function destroy($id)
+    {
+        $category = Category::find($id);
+        if (!$category) {
+            return response()->json([
+                'message' => 'Category not found',
+            ], 404);
+        }
+        $category->delete();
+
+        return response()->json([
+            'message' => 'Category deleted successfully',
+        ], 200);
+    }
+}

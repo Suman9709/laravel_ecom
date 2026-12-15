@@ -6,9 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Address extends Model
 {
+      protected $table = 'address';
     //
     protected $fillable = [
-        "full_name",
+        "fullname",
         "phone",
         "address_line1",
         "address_line2",
