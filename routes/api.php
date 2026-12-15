@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AddressController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ProductController;
 
 
 /*
@@ -23,6 +24,8 @@ use App\Http\Controllers\CategoryController;
     Route::post('/refresh', [AuthController::class, 'refresh'])->middleware('throttle:60,1');
     Route::get('/all-categories', [CategoryController::class, 'index']);
     Route::get('/categories/{id}', [CategoryController::class, 'show']);
+    Route::get('/all-products', [ProductController::class,'index']);
+    Route::get('/products/{id}', [ProductController::class,'show']);
 
 
 
@@ -49,6 +52,11 @@ use App\Http\Controllers\CategoryController;
             Route::post('/categories', [CategoryController::class,'store']);
             Route::patch('/categories/{id}', [CategoryController::class,'update']);
             Route::delete('/categories/{id}', [CategoryController::class,'destroy']);
+
+
+            Route::post('/products', [ProductController::class, 'store']);
+            Route::patch('/products/{id}', [ProductController::class, 'update']);
+            Route::delete('/products/{id}', [ProductController::class, 'destroy']);
         });
 
     }) ;
