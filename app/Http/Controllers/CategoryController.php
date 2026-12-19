@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Models\Category;
-use Illuminate\Support\Facades\Validation\Rule;
+use Illuminate\Database\QueryException;
+use Illuminate\Validation\Rule;
 
 class CategoryController extends Controller
 {
@@ -102,7 +103,24 @@ class CategoryController extends Controller
                 'message' => 'Category not found',
             ], 404);
         }
-        $category->delete();
+        // A category that still has products cannot be deleted (the database blocks it)
+        if ($category->products()->exists()) {
+            return response()->json([
+                'message' => 'Cannot delete a category that has products. Move or delete its products first.',
+            ], 409);
+        }
+
+        try {
+            $category->delete();
+        } catch (QueryException $e) {
+            // A product was added between the check above and the delete
+            if ($e->getCode() === '23000') {
+                return response()->json([
+                    'message' => 'Cannot delete a category that has products. Move or delete its products first.',
+                ], 409);
+            }
+            throw $e; // any other database error is a real bug, let Laravel handle it
+        }
 
         return response()->json([
             'message' => 'Category deleted successfully',

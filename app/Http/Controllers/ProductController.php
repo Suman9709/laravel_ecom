@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Category;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
@@ -34,10 +35,17 @@ class ProductController extends Controller
             ], 422);
         }
         // 4. Create product
-        $product = Product::create([
-            ...$validated,
-            'slug' => $slug,
-        ]);
+        try {
+            $product = Product::create([
+                ...$validated,
+                'slug' => $slug,
+            ]);
+        } catch (UniqueConstraintViolationException $e) {
+            // Another request saved the same sku or slug between our checks and this insert
+            return response()->json([
+                'message' => 'A product with this SKU or a similar name already exists.',
+            ], 422);
+        }
         // 5. Return response
         return response()->json([
             'message' => 'Product created successfully',
@@ -160,7 +168,14 @@ class ProductController extends Controller
             $product->slug = $slug;
         }
 
-        $product->save();
+        try {
+            $product->save();
+        } catch (UniqueConstraintViolationException $e) {
+            // Another request saved the same sku or slug between our checks and this save
+            return response()->json([
+                'message' => 'A product with this SKU or a similar name already exists.',
+            ], 422);
+        }
 
         return response()->json([
             'message' => 'Product updated successfully',
