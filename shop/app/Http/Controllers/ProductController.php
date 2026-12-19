@@ -23,7 +23,7 @@ class ProductController extends Controller
             'price' => 'required|numeric|min:0',
             'compare_at_price' => 'nullable|numeric|gt:price',
             'stock' => 'required|integer|min:0',
-            'image' => 'nullable|url:http,https|max:255', // a full link to the image
+            'image' => 'nullable|url:http,https|max:2048', // a full link to the image
             'is_active' => 'sometimes|boolean',
         ]);
         // 2. Generate slug
@@ -143,7 +143,7 @@ class ProductController extends Controller
             'price' => 'sometimes|required|numeric|min:0',
             'compare_at_price' => 'sometimes|nullable|numeric|min:0',
             'stock' => 'sometimes|required|integer|min:0',
-            'image' => 'sometimes|nullable|url:http,https|max:255',
+            'image' => 'sometimes|nullable|url:http,https|max:2048',
             'is_active' => 'sometimes|boolean',
         ]);
 

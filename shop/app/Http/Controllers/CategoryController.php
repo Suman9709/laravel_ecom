@@ -17,7 +17,7 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:categories,name',
             'description' => 'nullable|string',
-            'image' => 'nullable|string|max:255',
+            'image' => 'nullable|url:http,https|max:2048',
             'is_active' => 'sometimes|boolean',
         ]);
         $validated['slug'] = Str::slug($validated['name']);
@@ -71,7 +71,7 @@ class CategoryController extends Controller
         $validated = $request->validate([
             'name' => 'sometimes|required|string|max:255|unique:categories,name,' . $id,
             'description' => 'sometimes|nullable|string',
-            'image' => 'sometimes|nullable|string|max:255',
+            'image' => 'sometimes|nullable|url:http,https|max:2048',
             'is_active' => 'sometimes|boolean',
         ]);
 

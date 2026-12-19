@@ -27,3 +27,6 @@ Homestead.yaml
 Thumbs.db
 AGENTS.md
 CLAUDE.md
+# Local env files and their backups (keep .env.example tracked)
+.env.*
+!.env.example

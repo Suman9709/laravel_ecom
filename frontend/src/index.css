@@ -1,0 +1,164 @@
+@import "tailwindcss";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "weft";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #f7f7f5;
+  --color-base-200: #eeeeea;
+  --color-base-300: #dcdcd5;
+  --color-base-content: #16171b;
+  --color-primary: #2c3a8f;
+  --color-primary-content: #f7f7f5;
+  --color-secondary: #b3262e;
+  --color-secondary-content: #ffffff;
+  --color-accent: #e2ad1f;
+  --color-accent-content: #16171b;
+  --color-neutral: #16171b;
+  --color-neutral-content: #f7f7f5;
+  --color-info: #2f6fae;
+  --color-info-content: #ffffff;
+  --color-success: #3f6b2c;
+  --color-success-content: #ffffff;
+  --color-warning: #c0571f;
+  --color-warning-content: #ffffff;
+  --color-error: #b3262e;
+  --color-error-content: #ffffff;
+  --radius-selector: 0.125rem;
+  --radius-field: 0.125rem;
+  --radius-box: 0.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "weft-night";
+  color-scheme: dark;
+  --color-base-100: #131418;
+  --color-base-200: #1b1c21;
+  --color-base-300: #2c2e35;
+  --color-base-content: #ececea;
+  --color-primary: #9aa6f2;
+  --color-primary-content: #10121f;
+  --color-secondary: #ef6b6f;
+  --color-secondary-content: #1a0507;
+  --color-accent: #e8b93a;
+  --color-accent-content: #16171b;
+  --color-neutral: #ececea;
+  --color-neutral-content: #131418;
+  --color-info: #7fb0e6;
+  --color-info-content: #0b1622;
+  --color-success: #8fbf72;
+  --color-success-content: #0e1a08;
+  --color-warning: #ec9461;
+  --color-warning-content: #1f0c02;
+  --color-error: #ef6b6f;
+  --color-error-content: #1a0507;
+  --radius-selector: 0.125rem;
+  --radius-field: 0.125rem;
+  --radius-box: 0.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+
+  /* Dye fields: one per category, cycled by category id */
+  --color-dye-indigo: #2c3a8f;
+  --color-dye-madder: #b3262e;
+  --color-dye-weld: #e2ad1f;
+  --color-dye-moss: #4c6b2f;
+  --color-dye-rust: #c0571f;
+  --color-dye-plum: #5b2a55;
+}
+
+@layer base {
+  html {
+    font-feature-settings: "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-base-100 text-base-content;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-accent-content);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+  a {
+    text-underline-offset: 0.2em;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+}
+
+@layer components {
+  /* Expanded caps: the swatch-card label voice */
+  .label-wide {
+    font-stretch: 125%;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    font-size: 0.6875rem;
+    line-height: 1.2;
+  }
+  .wordmark {
+    font-stretch: 125%;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    line-height: 0.85;
+  }
+  .display {
+    font-stretch: 112%;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 0.95;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Pinking-shear edge on the bottom of a swatch */
+  .pinked {
+    --z: 7px;
+    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / calc(2 * var(--z)) 100%;
+  }
+
+  /* Plain-weave texture laid over a dye field */
+  .weave {
+    background-image:
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.07) 0 1px, transparent 1px 3px),
+      repeating-linear-gradient(90deg, rgb(0 0 0 / 0.1) 0 1px, transparent 1px 3px);
+  }
+
+  .rule-dotted {
+    border-top: 1px dotted color-mix(in oklab, var(--color-base-content) 35%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
